@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practice Test</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background: linear-gradient(135deg, #f9f9f9, #e0f7fa);
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #006064;
+    }
+
+    label {
+      font-weight: bold;
+      color: #00796B;
+    }
+
+    select, button {
+      margin: 5px;
+      padding: 8px 12px;
+      border: 2px solid #00796B;
+      border-radius: 5px;
+      background-color: #e0f2f1;
+      color: #004D40;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      max-width: 350px; /* keeps select boxes from stretching too wide */
+    }
+
+    select:hover, button:hover {
+      background-color: #b2dfdb;
+    }
+
+    /* === Fix for long text in dropdown === */
+    select option {
+      white-space: nowrap;       /* keep in one line */
+      overflow: hidden;          /* hide overflow */
+      text-overflow: ellipsis;   /* show ... */
+      max-width: 320px;          /* max text width inside dropdown */
+    }
+
+    /* Tooltip effect: shows full text when hovering */
+    select option:hover {
+      white-space: normal;       /* allow text wrap on hover */
+    }
+
+    button.load-btn {
+      background-color: #00796B;
+      color: white;
+    }
+
+    button.load-btn:hover {
+      background-color: #004D40;
+    }
+
+    button.back-btn {
+      background-color: #b71c1c;
+      color: white;
+    }
+
+    button.back-btn:hover {
+      background-color: #7f0000;
+    }
+
+    iframe {
+      width: 100%;
+      height: 500px;
+      border: 3px solid #004D40;
+      margin-top: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    @media (max-width: 600px) {
+      select, button {
+        width: 100%;
+        margin-top: 10px;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>TOPIC WISE MCQ and PYQ</h1>
+
+  <label for="classSelect">Class:</label>
+  <select id="classSelect">
+    <option value="">Select Class</option>
+    <option value="Class 11">Class 11</option>
+    <option value="Class 12">Class 12</option>
+    <option value="IIT-JEE">IIT-JEE</option>
+    <option value="NEET">NEET</option>
+    <option value="CUET">CUET</option>
+    <option value="Class 9">Class 9</option>
+    <option value="Class 10">Class 10</option>
+  </select>
+
+  <label for="subjectSelect">Subject:</label>
+  <select id="subjectSelect" disabled>
+    <option value="">Select Subject</option>
+  </select>
+
+  <label for="levelSelect">Level / Years:</label>
+  <select id="levelSelect" disabled>
+    <option value="">Select Level / Years</option>
+  </select>
+
+  <label for="chapterSelect">Chapter:</label>
+  <select id="chapterSelect" disabled>
+    <option value="">Select Chapter</option>
+  </select>
+
+  <label for="itemSelect">Topic / Year:</label>
+  <select id="itemSelect" disabled>
+    <option value="">Select Topic / Year</option>
+  </select>
+
+  <button class="load-btn" onclick="loadURL()">Load Test</button>
+  <button class="back-btn" onclick="resetAll()">Back</button>
+
+  <iframe id="viewer" src=""></iframe>
+
+  <script>
+    // Sample catalog (trimmed for demo)
+    const catalog = {
+      "Class 11": {
+        "Physics": {
+          "Topic wise mcq (basic)": {
+            "Chapter 1 - Units and Measurements": {
+              "Dimensional Analysis Basics name is too long so want of do is it ff==eet in theu cell or now too long so want of do is it ff==eet in theu cell or now if it is too long then want": 
+                "https://gten-educational-platform.github.io/Class-11-Physics/units-measurements/basic/dimensional-analysis.html",
+              "Significant Figures Quiz too long so want of do is it ff==eet in theu cell or now if it is too long then want": 
+                "https://gten-educational-platform.github.io/Class-11-Physics/units-measurements/basic/significant-figures.html"
+            }
+          }
+        }
+      }
+    };
+
+    const classSelect   = document.getElementById('classSelect');
+    const subjectSelect = document.getElementById('subjectSelect');
+    const levelSelect   = document.getElementById('levelSelect');
+    const chapterSelect = document.getElementById('chapterSelect');
+    const itemSelect    = document.getElementById('itemSelect');
+    const viewer        = document.getElementById('viewer');
+
+    function resetSelect(selectEl, placeholderText, disable = false) {
+      selectEl.innerHTML = `<option value="">${placeholderText}</option>`;
+      selectEl.disabled = disable;
+    }
+
+    function fillSelect(selectEl, items) {
+      items.forEach(v => {
+        // Add tooltip with full text
+        selectEl.innerHTML += `<option value="${v}" title="${v}">${v}</option>`;
+      });
+      selectEl.disabled = false;
+    }
+
+    function getKeys(obj) {
+      return obj ? Object.keys(obj) : [];
+    }
+
+    classSelect.addEventListener('change', () => {
+      const cls = classSelect.value;
+      resetSelect(subjectSelect, 'Select Subject', true);
+      resetSelect(levelSelect, 'Select Level / Years', true);
+      resetSelect(chapterSelect, 'Select Chapter', true);
+      resetSelect(itemSelect, 'Select Topic / Year', true);
+      viewer.src = '';
+
+      if (!cls || !catalog[cls]) return;
+      fillSelect(subjectSelect, getKeys(catalog[cls]));
+    });
+
+    subjectSelect.addEventListener('change', () => {
+      const cls = classSelect.value;
+      const subj = subjectSelect.value;
+      resetSelect(levelSelect, 'Select Level / Years', true);
+      resetSelect(chapterSelect, 'Select Chapter', true);
+      resetSelect(itemSelect, 'Select Topic / Year', true);
+      viewer.src = '';
+
+      if (!cls || !subj || !catalog[cls][subj]) return;
+      fillSelect(levelSelect, getKeys(catalog[cls][subj]));
+    });
+
+    levelSelect.addEventListener('change', () => {
+      const cls = classSelect.value;
+      const subj = subjectSelect.value;
+      const lvl = levelSelect.value;
+      resetSelect(chapterSelect, 'Select Chapter', true);
+      resetSelect(itemSelect, 'Select Topic / Year', true);
+      viewer.src = '';
+
+      if (!cls || !subj || !lvl || !catalog[cls]?.[subj]?.[lvl]) return;
+      fillSelect(chapterSelect, getKeys(catalog[cls][subj][lvl]));
+    });
+
+    chapterSelect.addEventListener('change', () => {
+      const cls = classSelect.value;
+      const subj = subjectSelect.value;
+      const lvl = levelSelect.value;
+      const chap = chapterSelect.value;
+      resetSelect(itemSelect, 'Select Topic / Year', true);
+      viewer.src = '';
+
+      if (!cls || !subj || !lvl || !chap || !catalog[cls]?.[subj]?.[lvl]?.[chap]) return;
+      fillSelect(itemSelect, getKeys(catalog[cls][subj][lvl][chap]));
+    });
+
+    function loadURL() {
+      const cls  = classSelect.value;
+      const subj = subjectSelect.value;
+      const lvl  = levelSelect.value;
+      const chap = chapterSelect.value;
+      const item = itemSelect.value;
+      if (!cls || !subj || !lvl || !chap || !item) {
+        alert('Please select all options!');
+        return;
+      }
+      const url = catalog?.[cls]?.[subj]?.[lvl]?.[chap]?.[item];
+      if (!url) {
+        alert('No URL found for this selection.');
+        return;
+      }
+      viewer.src = url;
+    }
+
+    function resetAll() {
+      classSelect.value = '';
+      resetSelect(subjectSelect, 'Select Subject', true);
+      resetSelect(levelSelect, 'Select Level / Years', true);
+      resetSelect(chapterSelect, 'Select Chapter', true);
+      resetSelect(itemSelect, 'Select Topic / Year', true);
+      viewer.src = '';
+    }
+
+    window.loadURL = loadURL;
+    window.resetAll = resetAll;
+  </script>
+</body>
+</html>
